@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Share Your Location</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:620px;margin:48px auto;padding:0 18px;color:#17202a;line-height:1.5}
+    main{border:1px solid #d8dee6;border-radius:16px;padding:24px}
+    button{border:0;border-radius:10px;padding:13px 18px;background:#1769e0;color:white;font-size:16px;font-weight:600}
+    #result{margin-top:18px;overflow-wrap:anywhere}
+    .muted{color:#5b6573;font-size:14px}
+    a{color:#155fc0}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Share your location</h1>
+  <p>This page can show your device's current GPS location only after you choose to allow location access in your browser. Your location is not sent to the page owner or stored by this page.</p>
+  <button id="locate">Share my current location</button>
+  <div id="result" aria-live="polite"></div>
+  <p class="muted">You can close this page without sharing anything. Your browser may ask you to allow location access.</p>
+</main>
+<script>
+const button = document.getElementById('locate');
+const result = document.getElementById('result');
+button.addEventListener('click', () => {
+  if (!('geolocation' in navigator)) {
+    result.textContent = 'Location access is not supported by this browser.';
+    return;
+  }
+  result.textContent = 'Requesting location permission…';
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const accuracy = Math.round(position.coords.accuracy);
+      const maps = `https://www.google.com/maps?q=${encodeURIComponent(lat + ',' + lon)}`;
+      result.innerHTML = `<p><strong>Location shared on this device:</strong></p>
+        <p>Latitude: ${lat}<br>Longitude: ${lon}<br>Accuracy: about ${accuracy} metres</p>
+        <p><a href="${maps}" target="_blank" rel="noopener">Open this location in Google Maps</a></p>`;
+    },
+    error => {
+      const messages = {
+        1: 'Location permission was denied. You can allow it in your browser settings and try again.',
+        2: 'Your location is currently unavailable. Try again with location services enabled.',
+        3: 'The location request timed out. Please try again.'
+      };
+      result.textContent = messages[error.code] || 'Could not get the location.';
+    },
+    {enableHighAccuracy:true, timeout:20000, maximumAge:0}
+  );
+});
+</script>
+</body>
+</html>
